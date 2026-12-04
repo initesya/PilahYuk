@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PilahYuk — Pilah Sampah, Jaga Lingkungan</title>
+<style>
+  :root{
+    --green:#2f7d4f; --green-dark:#1f5636; --green-soft:#e8f3ec;
+    --ink:#1d2a22; --muted:#5d6b62; --bg:#f7faf7; --card:#fff; --line:#dfe8e1;
+    --organik:#3c8d40; --anorganik:#2b6cb0; --b3:#c0392b; --residu:#6b6b6b;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);line-height:1.6}
+  a{color:inherit}
+  .wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+  nav{position:sticky;top:0;background:rgba(255,255,255,.95);border-bottom:1px solid var(--line);z-index:10}
+  nav .wrap{display:flex;align-items:center;justify-content:space-between;height:60px}
+  .logo{font-weight:800;font-size:1.25rem;color:var(--green-dark);text-decoration:none}
+  .logo span{color:var(--green)}
+  nav ul{display:flex;gap:18px;list-style:none}
+  nav ul a{text-decoration:none;color:var(--muted);font-size:.92rem}
+  nav ul a:hover{color:var(--green)}
+  @media(max-width:700px){
+    nav .wrap{height:auto;flex-direction:column;align-items:flex-start;gap:6px;padding-top:10px;padding-bottom:10px}
+    nav ul{width:100%;gap:16px;overflow-x:auto;white-space:nowrap}
+  }
+
+  .hero{background:linear-gradient(135deg,var(--green-dark),var(--green));color:#fff;padding:80px 0 70px}
+  .hero h1{font-size:clamp(2rem,5vw,3rem);line-height:1.2;max-width:640px}
+  .hero p{margin:16px 0 28px;max-width:560px;opacity:.92;font-size:1.05rem}
+  .btn{display:inline-block;background:#fff;color:var(--green-dark);padding:12px 22px;border-radius:10px;font-weight:700;text-decoration:none;border:none;cursor:pointer;font-size:1rem}
+  .btn.outline{background:transparent;color:#fff;border:2px solid rgba(255,255,255,.7);margin-left:8px}
+  .btn.primary{background:var(--green);color:#fff}
+  .btn.primary:hover{background:var(--green-dark)}
+  @media(max-width:700px){
+    .hero{padding:48px 0 44px}
+    .hero .btn{display:block;text-align:center;margin:0 0 10px}
+  }
+
+  section{padding:64px 0}
+  section h2{font-size:1.8rem;color:var(--green-dark)}
+  .lead{color:var(--muted);margin:6px 0 28px;max-width:640px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:24px}
+
+  /* Cek sampah */
+  .search{width:100%;padding:14px 16px;font-size:1rem;border:2px solid var(--line);border-radius:10px;outline:none}
+  .search:focus{border-color:var(--green)}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 20px}
+  .chip{background:var(--green-soft);border:none;padding:6px 12px;border-radius:999px;cursor:pointer;font-size:.88rem;color:var(--green-dark)}
+  .results{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
+  .item{border:1px solid var(--line);border-left:6px solid;border-radius:10px;padding:14px;background:#fff}
+  .item h4{font-size:1rem}
+  .tag{display:inline-block;color:#fff;font-size:.75rem;font-weight:700;padding:2px 9px;border-radius:999px;margin:6px 0}
+  .item p{font-size:.88rem;color:var(--muted)}
+  .legend{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:28px}
+  .legend div{padding:14px;border-radius:10px;color:#fff;font-size:.88rem}
+  .legend b{display:block;font-size:1rem}
+
+  /* Kalkulator */
+  .calc{display:grid;grid-template-columns:1.2fr 1fr;gap:20px}
+  @media(max-width:760px){.calc{grid-template-columns:1fr}}
+  .row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+  .row:last-child{border-bottom:none}
+  .row small{color:var(--muted);display:block}
+  .row input{width:96px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;font-size:1rem;text-align:right}
+  .total{background:var(--green-soft)}
+  .total .big{font-size:2.2rem;font-weight:800;color:var(--green-dark)}
+  .total ul{list-style:none;margin:12px 0}
+  .total li{display:flex;justify-content:space-between;padding:4px 0;font-size:.92rem}
+  .note{font-size:.8rem;color:var(--muted);margin-top:10px}
+
+  /* Lapor */
+  .lapor{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+  @media(max-width:760px){.lapor{grid-template-columns:1fr}}
+  label{display:block;font-weight:600;font-size:.9rem;margin:12px 0 6px}
+  input[type=text],select,textarea{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:8px;font-size:.95rem;font-family:inherit}
+  textarea{min-height:90px;resize:vertical}
+  form .btn{margin-top:16px;width:100%}
+  .report{border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:10px;background:#fff}
+  .report .top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+  .lvl{font-size:.72rem;font-weight:700;padding:2px 8px;border-radius:999px;color:#fff}
+  .lvl.Ringan{background:#d4a017}.lvl.Sedang{background:#e67e22}.lvl.Parah{background:#c0392b}
+  .report p{font-size:.88rem;color:var(--muted);margin-top:4px}
+  .del{background:none;border:none;color:#c0392b;cursor:pointer;font-size:.8rem}
+  .empty{color:var(--muted);font-size:.92rem;text-align:center;padding:30px 0}
+  .msg{margin-top:10px;font-size:.9rem;color:var(--green)}
+
+  /* Tips */
+  .tips{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px}
+  .tips .card h3{font-size:1.05rem;margin:8px 0 6px}
+  .tips .card p{font-size:.9rem;color:var(--muted)}
+  .ico{font-size:1.8rem}
+
+  footer{background:var(--green-dark);color:#dfeee4;padding:28px 0;font-size:.88rem;text-align:center}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap">
+    <a href="#" class="logo">Pilah<span>Yuk</span></a>
+    <ul>
+      <li><a href="#cek">Cek Sampah</a></li>
+      <li><a href="#kalkulator">Bank Sampah</a></li>
+      <li><a href="#lapor">Lapor</a></li>
+      <li><a href="#tips">Tips</a></li>
+      <li><a href="#titik-setor">Titik Setor</a></li>
+    </ul>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="wrap">
+    <h1>Sampahmu, tanggung jawabmu. Pilah dari sekarang.</h1>
+    <p>PilahYuk membantu kamu memilah sampah dengan benar, menghitung nilai sampah di bank sampah, dan melaporkan titik sampah liar di sekitarmu.</p>
+    <a href="#cek" class="btn">Cek Sampahku</a>
+    <a href="#lapor" class="btn outline">Lapor Sampah Liar</a>
+  </div>
+</header>
+
+<!-- CEK SAMPAH -->
+<section id="cek">
+  <div class="wrap">
+    <h2>Cek Sampah</h2>
+    <p class="lead">Bingung sampah ini masuk tempat sampah yang mana? Ketik nama sampahnya di bawah.</p>
+    <input id="q" class="search" type="text" placeholder="Contoh: botol plastik, kulit pisang, baterai...">
+    <div class="chips" id="chips"></div>
+    <div class="results" id="results"></div>
+
+    <div class="legend">
+      <div style="background:var(--organik)"><b>Organik</b>Mudah membusuk, bisa jadi kompos.</div>
+      <div style="background:var(--anorganik)"><b>Anorganik</b>Bisa didaur ulang atau dijual ke bank sampah.</div>
+      <div style="background:var(--b3)"><b>B3</b>Berbahaya dan beracun, butuh penanganan khusus.</div>
+      <div style="background:var(--residu)"><b>Residu</b>Sulit didaur ulang, buang ke tempat sampah umum.</div>
+    </div>
+  </div>
+</section>
+
+<!-- KALKULATOR -->
+<section id="kalkulator" style="background:#fff">
+  <div class="wrap">
+    <h2>Kalkulator Bank Sampah</h2>
+    <p class="lead">Sampah anorganik yang dipilah punya nilai jual. Masukkan beratnya untuk melihat estimasi pendapatanmu.</p>
+    <div class="calc">
+      <div class="card" id="calcInputs"></div>
+      <div class="card total">
+        <div>Estimasi pendapatan</div>
+        <div class="big" id="grand">Rp0</div>
+        <ul id="breakdown"></ul>
+        <p class="note">*Harga adalah estimasi dan dapat berbeda di setiap bank sampah. Tanyakan harga terbaru ke bank sampah terdekat.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- LAPOR -->
+<section id="lapor">
+  <div class="wrap">
+    <h2>Lapor Sampah Liar</h2>
+    <p class="lead">Menemukan tumpukan sampah di pinggir jalan, selokan, atau lahan kosong? Catat dan laporkan di sini.</p>
+    <div class="lapor">
+      <form class="card" id="form">
+        <label for="nama">Nama (opsional)</label>
+        <input type="text" id="nama" placeholder="Anonim">
+        <label for="lokasi">Lokasi *</label>
+        <input type="text" id="lokasi" placeholder="Contoh: Jl. Banjarsari, dekat gang kos" required>
+        <label for="level">Tingkat keparahan *</label>
+        <select id="level">
+          <option>Ringan</option><option selected>Sedang</option><option>Parah</option>
+        </select>
+        <label for="desk">Deskripsi *</label>
+        <textarea id="desk" placeholder="Jenis sampah, perkiraan jumlah, sudah berapa lama..." required></textarea>
+        <button class="btn primary" type="submit">Kirim Laporan</button>
+        <div class="msg" id="msg"></div>
+      </form>
+      <div>
+        <h3 style="margin-bottom:12px">Daftar Laporan (<span id="count">0</span>)</h3>
+        <div id="list"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TIPS -->
+<section id="tips" style="background:#fff">
+  <div class="wrap">
+    <h2>Tips Kurangi Sampah</h2>
+    <p class="lead">Mengurangi sampah dimulai dari kebiasaan kecil sehari-hari.</p>
+    <div class="tips">
+      <div class="card"><div class="ico">🥤</div><h3>Bawa tumbler</h3><p>Isi ulang air minum di kampus atau kos, kurangi botol plastik sekali pakai.</p></div>
+      <div class="card"><div class="ico">🛍️</div><h3>Siapkan tas belanja</h3><p>Simpan tas kain di motor atau tas kuliah supaya tidak perlu kantong plastik.</p></div>
+      <div class="card"><div class="ico">🍱</div><h3>Pesan secukupnya</h3><p>Ambil porsi yang sanggup dihabiskan untuk mengurangi sisa makanan.</p></div>
+      <div class="card"><div class="ico">🌱</div><h3>Kompos sisa dapur</h3><p>Kulit buah dan sayur bisa diolah jadi kompos untuk tanaman.</p></div>
+      <div class="card"><div class="ico">🔋</div><h3>Pisahkan sampah B3</h3><p>Kumpulkan baterai dan lampu bekas, serahkan ke dropbox e-waste.</p></div>
+      <div class="card"><div class="ico">♻️</div><h3>Setor ke bank sampah</h3><p>Kumpulkan plastik, kertas, dan kaleng yang bersih lalu tukar jadi rupiah.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- TITIK SETOR (dibuat dengan Hermes) -->
+<section id="titik-setor" aria-labelledby="py-setor-title">
+  <style>
+    #titik-setor {
+      --py-green: #176b45;
+      --py-green-dark: #105337;
+      --py-light: #eef7f0;
+      --py-border: #d6e6d8;
+      padding: 3rem 1rem;
+      background: var(--py-light);
+      color: #173b28;
+    }
+
+    #titik-setor *,
+    #titik-setor *::before,
+    #titik-setor *::after {
+      box-sizing: border-box;
+    }
+
+    #titik-setor .py-setor-wrap {
+      width: min(100%, 900px);
+      margin: 0 auto;
+    }
+
+    #titik-setor h2 {
+      margin: 0 0 .6rem;
+      color: var(--py-green-dark);
+      font-size: clamp(1.6rem, 4vw, 2.2rem);
+    }
+
+    #titik-setor .py-setor-lead {
+      margin: 0 0 1.5rem;
+      line-height: 1.65;
+      color: #456452;
+    }
+
+    #titik-setor .py-setor-card {
+      padding: clamp(1rem, 4vw, 1.5rem);
+      border: 1px solid var(--py-border);
+      border-radius: 16px;
+      background: #fff;
+      box-shadow: 0 8px 24px rgba(23, 70, 43, .07);
+    }
+
+    #titik-setor .py-setor-label {
+      display: block;
+      margin: 1rem 0 .5rem;
+      font-weight: 700;
+    }
+
+    #titik-setor .py-setor-options {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: .65rem;
+    }
+
+    #titik-setor .py-setor-option {
+      min-height: 48px;
+      padding: .75rem .9rem;
+      border: 1px solid var(--py-border);
+      border-radius: 10px;
+      background: #fff;
+      color: #244b34;
+      font: inherit;
+      text-align: left;
+      cursor: pointer;
+      transition: background .15s ease, border-color .15s ease, color .15s ease;
+    }
+
+    #titik-setor .py-setor-option:hover {
+      border-color: var(--py-green);
+    }
+
+    #titik-setor .py-setor-option[aria-pressed="true"] {
+      border-color: var(--py-green);
+      background: var(--py-green);
+      color: #fff;
+    }
+
+    #titik-setor .py-setor-location-row {
+      display: flex;
+      gap: .65rem;
+      align-items: stretch;
+    }
+
+    #titik-setor .py-setor-input {
+      width: 100%;
+      min-width: 0;
+      min-height: 46px;
+      padding: .7rem .8rem;
+      border: 1px solid #b9cfbe;
+      border-radius: 9px;
+      background: #fff;
+      color: #173b28;
+      font: inherit;
+    }
+
+    #titik-setor .py-setor-input:focus,
+    #titik-setor .py-setor-option:focus-visible,
+    #titik-setor .py-setor-button:focus-visible {
+      outline: 3px solid rgba(23, 107, 69, .25);
+      outline-offset: 2px;
+    }
+
+    #titik-setor .py-setor-button {
+      min-height: 46px;
+      padding: .7rem 1rem;
+      border: 0;
+      border-radius: 9px;
+      background: var(--py-green);
+      color: #fff;
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    #titik-setor .py-setor-button:hover {
+      background: var(--py-green-dark);
+    }
+
+    #titik-setor .py-setor-button-secondary {
+      flex: 0 0 auto;
+      border: 1px solid var(--py-green);
+      background: #fff;
+      color: var(--py-green-dark);
+    }
+
+    #titik-setor .py-setor-button-secondary:hover {
+      background: #f2faf4;
+    }
+
+    #titik-setor .py-setor-search {
+      width: 100%;
+      margin-top: 1rem;
+    }
+
+    #titik-setor .py-setor-status {
+      min-height: 1.5em;
+      margin: .6rem 0 0;
+      color: #456452;
+      font-size: .92rem;
+    }
+
+    #titik-setor .py-setor-note {
+      margin: 1rem 0 0;
+      color: #5a7061;
+      font-size: .88rem;
+      line-height: 1.55;
+    }
+
+    @media (max-width: 560px) {
+      #titik-setor .py-setor-location-row {
+        flex-direction: column;
+      }
+
+      #titik-setor .py-setor-button-secondary {
+        width: 100%;
+      }
+    }
+  </style>
+
+  <div class="py-setor-wrap">
+    <h2 id="py-setor-title">Cari Titik Setor Terdekat</h2>
+    <p class="py-setor-lead">
+      Temukan tempat untuk menyetorkan sampah terpilah di sekitar Tembalang.
+      Pilih jenis tempat dan gunakan lokasi perangkat atau masukkan lokasi sendiri.
+    </p>
+
+    <div class="py-setor-card">
+      <span class="py-setor-label" id="py-setor-category-label">
+        Tempat yang ingin dicari
+      </span>
+
+      <div class="py-setor-options" role="group"
+           aria-labelledby="py-setor-category-label">
+        <button class="py-setor-option" type="button"
+                data-query="bank sampah atau pengepul sampah"
+                aria-pressed="true">
+          ♻️ Bank sampah / pengepul
+        </button>
+        <button class="py-setor-option" type="button"
+                data-query="dropbox limbah elektronik baterai"
+                aria-pressed="false">
+          🔋 Limbah elektronik / baterai
+        </button>
+        <button class="py-setor-option" type="button"
+                data-query="tempat setor minyak jelantah"
+                aria-pressed="false">
+          🛢️ Minyak jelantah
+        </button>
+      </div>
+
+      <label class="py-setor-label" for="py-setor-location">
+        Lokasi pencarian
+      </label>
+
+      <div class="py-setor-location-row">
+        <input
+          class="py-setor-input"
+          id="py-setor-location"
+          type="text"
+          value="Tembalang, Semarang"
+          autocomplete="street-address"
+          placeholder="Contoh: Tembalang, Semarang"
+        >
+        <button class="py-setor-button py-setor-button-secondary"
+                id="py-setor-geolocate" type="button">
+          Gunakan lokasi saya
+        </button>
+      </div>
+
+      <p class="py-setor-status" id="py-setor-status" aria-live="polite">
+        Lokasi awal: Tembalang, Semarang.
+      </p>
+
+      <button class="py-setor-button py-setor-search" id="py-setor-search"
+              type="button">
+        Cari di Google Maps
+      </button>
+
+      <p class="py-setor-note">
+        Lokasi perangkat hanya diminta setelah tombol lokasi ditekan. Google Maps
+        dapat menampilkan hasil yang berbeda; pastikan kembali jenis layanan,
+        jam buka, dan penerimaan sampah sebelum berangkat.
+      </p>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const section = document.getElementById('titik-setor');
+      if (!section) return;
+
+      const options = [...section.querySelectorAll('.py-setor-option')];
+      const locationInput = section.querySelector('#py-setor-location');
+      const locateButton = section.querySelector('#py-setor-geolocate');
+      const searchButton = section.querySelector('#py-setor-search');
+      const status = section.querySelector('#py-setor-status');
+
+      let selectedQuery = 'bank sampah atau pengepul sampah';
+      let coordinates = null;
+
+      options.forEach((button) => {
+        button.addEventListener('click', () => {
+          options.forEach((item) => {
+            item.setAttribute('aria-pressed', String(item === button));
+          });
+          selectedQuery = button.dataset.query;
+        });
+      });
+
+      locationInput.addEventListener('input', () => {
+        // Jika pengguna mengubah lokasi, gunakan teks yang dimasukkan.
+        coordinates = null;
+        status.textContent = 'Pencarian akan memakai lokasi yang Anda masukkan.';
+      });
+
+      locateButton.addEventListener('click', () => {
+        if (!navigator.geolocation) {
+          status.textContent =
+            'Browser ini tidak mendukung lokasi perangkat. Masukkan lokasi secara manual.';
+          return;
+        }
+
+        status.textContent = 'Meminta izin lokasi perangkat…';
+
+        navigator.geolocation.getCurrentPosition(
+          (position) => {
+            coordinates = {
+              latitude: position.coords.latitude,
+              longitude: position.coords.longitude
+            };
+            status.textContent =
+              'Lokasi perangkat siap digunakan. Tekan “Cari di Google Maps” untuk melihat hasil.';
+          },
+          () => {
+            coordinates = null;
+            status.textContent =
+              'Lokasi tidak tersedia atau izin ditolak. Anda tetap bisa mencari dengan lokasi manual.';
+          },
+          { enableHighAccuracy: false, timeout: 10000, maximumAge: 300000 }
+        );
+      });
+
+      searchButton.addEventListener('click', () => {
+        const manualLocation = locationInput.value.trim();
+
+        if (!coordinates && !manualLocation) {
+          status.textContent = 'Masukkan lokasi pencarian terlebih dahulu.';
+          locationInput.focus();
+          return;
+        }
+
+        const place = coordinates
+          ? `${coordinates.latitude},${coordinates.longitude}`
+          : manualLocation;
+
+        const query = `${selectedQuery} dekat ${place}`;
+        const url =
+          'https://www.google.com/maps/search/?api=1&query=' +
+          encodeURIComponent(query);
+
+        window.open(url, '_blank', 'noopener,noreferrer');
+      });
+    })();
+  </script>
+</section>
+
+<footer>
+  <div class="wrap">
+    PilahYuk © 2026 · Dibuat oleh Tesya Putri Amalia (12010224140054) · Tugas Mata Kuliah Artificial Intelligence · Bisnis Digital, Universitas Diponegoro
+  </div>
+</footer>
+
+<script>
+const KAT = {
+  Organik:{c:'var(--organik)'}, Anorganik:{c:'var(--anorganik)'},
+  B3:{c:'var(--b3)'}, Residu:{c:'var(--residu)'}
+};
+const DATA = [
+  ['Kulit pisang','Organik','Masukkan ke tempat sampah organik atau jadikan kompos.'],
+  ['Sisa nasi / makanan','Organik','Tiriskan kuahnya, buang ke sampah organik atau kompos.'],
+  ['Daun kering','Organik','Kumpulkan untuk kompos, jangan dibakar.'],
+  ['Ampas kopi / teh','Organik','Bisa langsung jadi pupuk tanaman.'],
+  ['Kulit telur','Organik','Hancurkan lalu campur ke kompos.'],
+  ['Sayur busuk','Organik','Buang ke sampah organik atau kompos.'],
+  ['Tulang ayam / ikan','Organik','Buang ke sampah organik, bungkus agar tidak mengundang hewan.'],
+  ['Botol plastik','Anorganik','Bilas, lepas tutup dan label, gepengkan, setor ke bank sampah.'],
+  ['Gelas plastik minuman','Anorganik','Bilas sisa minuman, kumpulkan untuk didaur ulang.'],
+  ['Kardus','Anorganik','Lipat rapi dan jaga tetap kering, setor ke bank sampah.'],
+  ['Kertas HVS bekas','Anorganik','Gunakan dua sisi dulu, lalu setor ke bank sampah.'],
+  ['Koran / majalah','Anorganik','Ikat dan setor ke bank sampah.'],
+  ['Kaleng minuman','Anorganik','Bilas dan gepengkan, nilai jualnya cukup tinggi.'],
+  ['Botol kaca','Anorganik','Jangan dipecah, setor ke bank sampah atau pakai ulang.'],
+  ['Kantong plastik','Anorganik','Pakai ulang, atau kumpulkan bersih untuk didaur ulang.'],
+  ['Galon / ember plastik rusak','Anorganik','Termasuk plastik keras, bisa dijual ke pengepul.'],
+  ['Minyak jelantah','Anorganik','Saring dan simpan di botol, jangan dibuang ke saluran air.'],
+  ['Baterai','B3','Jangan dibuang ke tempat sampah biasa, serahkan ke dropbox e-waste.'],
+  ['Lampu bekas','B3','Bungkus agar tidak pecah, serahkan ke pengelola limbah B3.'],
+  ['HP / charger rusak','B3','Serahkan ke dropbox e-waste atau layanan daur ulang elektronik.'],
+  ['Obat kedaluwarsa','B3','Keluarkan dari kemasan, serahkan ke apotek atau fasilitas kesehatan.'],
+  ['Kaleng obat nyamuk semprot','B3','Pastikan kosong, pisahkan sebagai limbah B3.'],
+  ['Masker bekas','Residu','Gunting talinya, bungkus, buang ke tempat sampah residu.'],
+  ['Popok sekali pakai','Residu','Buang kotorannya ke toilet, bungkus rapat, buang ke residu.'],
+  ['Puntung rokok','Residu','Matikan, buang ke tempat sampah residu, jangan ke selokan.'],
+  ['Bungkus snack (metalized)','Residu','Sulit didaur ulang, buang ke residu atau ecobrick.'],
+  ['Styrofoam','Residu','Hindari penggunaannya, buang ke residu.'],
+  ['Tisu bekas','Residu','Buang ke tempat sampah residu.'],
+  ['Sedotan plastik','Residu','Terlalu kecil untuk didaur ulang, lebih baik tidak dipakai.']
+];
+
+const q = document.getElementById('q'), results = document.getElementById('results');
+function render(term){
+  const t = term.trim().toLowerCase();
+  const list = t ? DATA.filter(d => d[0].toLowerCase().includes(t)) : DATA.slice(0,8);
+  if(!list.length){results.innerHTML='<p class="empty" style="grid-column:1/-1">Belum ada di daftar. Coba kata lain, misal "plastik" atau "kertas".</p>';return;}
+  results.innerHTML = list.map(([n,k,cara]) =>
+    `<div class="item" style="border-left-color:${KAT[k].c}"><h4>${n}</h4><span class="tag" style="background:${KAT[k].c}">${k}</span><p>${cara}</p></div>`).join('');
+}
+q.addEventListener('input', e => render(e.target.value));
+document.getElementById('chips').innerHTML = ['plastik','kertas','baterai','makanan','kaleng','masker']
+  .map(c => `<button class="chip" data-c="${c}">${c}</button>`).join('');
+document.getElementById('chips').addEventListener('click', e => {
+  if(e.target.dataset.c){q.value=e.target.dataset.c;render(q.value);}
+});
+render('');
+
+/* Kalkulator */
+const HARGA = [
+  ['plastik','Plastik (botol, gelas)',3000],
+  ['kertas','Kertas & kardus',1500],
+  ['logam','Logam & kaleng',8000],
+  ['kaca','Botol kaca',500],
+  ['jelantah','Minyak jelantah (per liter)',4000]
+];
+const rp = n => 'Rp' + Math.round(n).toLocaleString('id-ID');
+document.getElementById('calcInputs').innerHTML = HARGA.map(([id,n,h]) =>
+  `<div class="row"><div>${n}<small>± ${rp(h)} / ${id==='jelantah'?'liter':'kg'}</small></div><input type="number" min="0" step="0.1" id="c_${id}" placeholder="0"></div>`).join('');
+function hitung(){
+  let total = 0, rows = '';
+  HARGA.forEach(([id,n,h]) => {
+    const v = parseFloat(document.getElementById('c_'+id).value) || 0;
+    if(v>0){ total += v*h; rows += `<li><span>${n}</span><span>${rp(v*h)}</span></li>`; }
+  });
+  document.getElementById('grand').textContent = rp(total);
+  document.getElementById('breakdown').innerHTML = rows || '<li><span>Belum ada input</span></li>';
+}
+document.getElementById('calcInputs').addEventListener('input', hitung);
+hitung();
+
+/* Lapor */
+const KEY = 'pilahyuk_laporan';
+let reports = [];
+try { reports = JSON.parse(localStorage.getItem(KEY)) || []; } catch(e) { reports = []; }
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(reports)); } catch(e) {} };
+const esc = s => s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function renderList(){
+  document.getElementById('count').textContent = reports.length;
+  document.getElementById('list').innerHTML = reports.length ? reports.map((r,i) =>
+    `<div class="report"><div class="top"><b>${esc(r.lokasi)}</b><span class="lvl ${r.level}">${r.level}</span></div>
+     <p>${esc(r.desk)}</p><p style="font-size:.78rem">Oleh ${esc(r.nama)} · ${r.tgl} <button class="del" data-i="${i}">Hapus</button></p></div>`).join('')
+    : '<div class="card empty">Belum ada laporan. Jadilah yang pertama melapor!</div>';
+}
+document.getElementById('form').addEventListener('submit', e => {
+  e.preventDefault();
+  reports.unshift({
+    nama: document.getElementById('nama').value.trim() || 'Anonim',
+    lokasi: document.getElementById('lokasi').value.trim(),
+    level: document.getElementById('level').value,
+    desk: document.getElementById('desk').value.trim(),
+    tgl: new Date().toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'})
+  });
+  save(); renderList(); e.target.reset();
+  document.getElementById('msg').textContent = 'Terima kasih! Laporanmu sudah tercatat.';
+  setTimeout(() => document.getElementById('msg').textContent = '', 3000);
+});
+document.getElementById('list').addEventListener('click', e => {
+  if(e.target.dataset.i !== undefined){ reports.splice(+e.target.dataset.i,1); save(); renderList(); }
+});
+renderList();
+</script>
+</body>
+</html>
