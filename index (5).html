@@ -1,0 +1,913 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PilahYuk — Pilah Sampah, Jaga Lingkungan</title>
+<style>
+  :root{
+    --green:#2f7d4f; --green-dark:#1f5636; --green-soft:#e8f3ec;
+    --ink:#1d2a22; --muted:#5d6b62; --bg:#f7faf7; --card:#fff; --line:#dfe8e1;
+    --organik:#3c8d40; --anorganik:#2b6cb0; --b3:#c0392b; --residu:#6b6b6b;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);line-height:1.6}
+  a{color:inherit}
+  .wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+  nav{position:sticky;top:0;background:rgba(255,255,255,.95);border-bottom:1px solid var(--line);z-index:10}
+  nav .wrap{display:flex;align-items:center;justify-content:space-between;height:60px}
+  .logo{font-weight:800;font-size:1.25rem;color:var(--green-dark);text-decoration:none}
+  .logo span{color:var(--green)}
+  nav ul{display:flex;gap:18px;list-style:none}
+  nav ul a{text-decoration:none;color:var(--muted);font-size:.92rem}
+  nav ul a:hover{color:var(--green)}
+  @media(max-width:700px){
+    nav .wrap{height:auto;flex-direction:column;align-items:flex-start;gap:6px;padding-top:10px;padding-bottom:10px}
+    nav ul{width:100%;gap:16px;overflow-x:auto;white-space:nowrap}
+  }
+
+  .hero{background:linear-gradient(135deg,var(--green-dark),var(--green));color:#fff;padding:80px 0 70px}
+  .hero h1{font-size:clamp(2rem,5vw,3rem);line-height:1.2;max-width:640px}
+  .hero p{margin:16px 0 28px;max-width:560px;opacity:.92;font-size:1.05rem}
+  .btn{display:inline-block;background:#fff;color:var(--green-dark);padding:12px 22px;border-radius:10px;font-weight:700;text-decoration:none;border:none;cursor:pointer;font-size:1rem}
+  .btn.outline{background:transparent;color:#fff;border:2px solid rgba(255,255,255,.7);margin-left:8px}
+  .btn.primary{background:var(--green);color:#fff}
+  .btn.primary:hover{background:var(--green-dark)}
+  @media(max-width:700px){
+    .hero{padding:48px 0 44px}
+    .hero .btn{display:block;text-align:center;margin:0 0 10px}
+  }
+
+  section{padding:64px 0}
+  section h2{font-size:1.8rem;color:var(--green-dark)}
+  .lead{color:var(--muted);margin:6px 0 28px;max-width:640px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:24px}
+
+  /* Cek sampah */
+  .search{width:100%;padding:14px 16px;font-size:1rem;border:2px solid var(--line);border-radius:10px;outline:none}
+  .search:focus{border-color:var(--green)}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 20px}
+  .chip{background:var(--green-soft);border:none;padding:6px 12px;border-radius:999px;cursor:pointer;font-size:.88rem;color:var(--green-dark)}
+  .results{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
+  .item{border:1px solid var(--line);border-left:6px solid;border-radius:10px;padding:14px;background:#fff}
+  .item h4{font-size:1rem}
+  .tag{display:inline-block;color:#fff;font-size:.75rem;font-weight:700;padding:2px 9px;border-radius:999px;margin:6px 0}
+  .item p{font-size:.88rem;color:var(--muted)}
+  .legend{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:28px}
+  .legend div{padding:14px;border-radius:10px;color:#fff;font-size:.88rem}
+  .legend b{display:block;font-size:1rem}
+
+  /* Kalkulator */
+  .calc{display:grid;grid-template-columns:1.2fr 1fr;gap:20px}
+  @media(max-width:760px){.calc{grid-template-columns:1fr}}
+  .row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+  .row:last-child{border-bottom:none}
+  .row small{color:var(--muted);display:block}
+  .row input{width:96px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;font-size:1rem;text-align:right}
+  .total{background:var(--green-soft)}
+  .total .big{font-size:2.2rem;font-weight:800;color:var(--green-dark)}
+  .total ul{list-style:none;margin:12px 0}
+  .total li{display:flex;justify-content:space-between;padding:4px 0;font-size:.92rem}
+  .note{font-size:.8rem;color:var(--muted);margin-top:10px}
+
+  /* Lapor */
+  .lapor{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+  @media(max-width:760px){.lapor{grid-template-columns:1fr}}
+  label{display:block;font-weight:600;font-size:.9rem;margin:12px 0 6px}
+  input[type=text],select,textarea{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:8px;font-size:.95rem;font-family:inherit}
+  textarea{min-height:90px;resize:vertical}
+  form .btn{margin-top:16px;width:100%}
+  .report{border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:10px;background:#fff}
+  .report .top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+  .lvl{font-size:.72rem;font-weight:700;padding:2px 8px;border-radius:999px;color:#fff}
+  .lvl.Ringan{background:#d4a017}.lvl.Sedang{background:#e67e22}.lvl.Parah{background:#c0392b}
+  .report p{font-size:.88rem;color:var(--muted);margin-top:4px}
+  .del{background:none;border:none;color:#c0392b;cursor:pointer;font-size:.8rem}
+  .empty{color:var(--muted);font-size:.92rem;text-align:center;padding:30px 0}
+  .msg{margin-top:10px;font-size:.9rem;color:var(--green)}
+
+  /* Tips */
+  .tips{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px}
+  .tips .card h3{font-size:1.05rem;margin:8px 0 6px}
+  .tips .card p{font-size:.9rem;color:var(--muted)}
+  .ico{font-size:1.8rem}
+
+  footer{background:var(--green-dark);color:#dfeee4;padding:28px 0;font-size:.88rem;text-align:center}
+
+  /* ===== SaaS / versi baru ===== */
+  body{font-size:17px}
+  .nav-cta{background:var(--green);color:#fff !important;padding:7px 14px;border-radius:999px;font-weight:700}
+  .nav-cta:hover{background:var(--green-dark)}
+  .hero .badge{display:inline-block;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35);padding:5px 12px;border-radius:999px;font-size:.85rem;margin-bottom:16px}
+  .hero-points{display:flex;flex-wrap:wrap;gap:10px 22px;margin-top:22px;font-size:.95rem;opacity:.95}
+  .steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
+  .step{text-align:center}
+  .step .num{width:54px;height:54px;border-radius:50%;background:var(--green);color:#fff;font-size:1.5rem;font-weight:800;display:flex;align-items:center;justify-content:center;margin:0 auto 12px}
+  .step h3{font-size:1.15rem;margin-bottom:4px}
+  .step p{color:var(--muted);font-size:.95rem}
+  .center{text-align:center}
+  .center .lead{margin-left:auto;margin-right:auto}
+  .eyebrow{display:inline-block;color:var(--green);font-weight:700;font-size:.85rem;letter-spacing:.06em;text-transform:uppercase;margin-bottom:6px}
+
+  .benefits{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+  .benefits .card h3{font-size:1.1rem;margin:8px 0 6px}
+  .benefits .card p{color:var(--muted);font-size:.95rem}
+
+  .demo{display:grid;grid-template-columns:1fr 1.4fr;gap:20px}
+  @media(max-width:860px){.demo{grid-template-columns:1fr}}
+  .demo select,.demo input[type=number]{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:8px;font-size:1rem;font-family:inherit}
+  .demo-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+  .demo-stats div{background:var(--green-soft);border-radius:10px;padding:12px}
+  .demo-stats small{display:block;color:var(--muted);font-size:.8rem}
+  .demo-stats b{font-size:1.15rem;color:var(--green-dark)}
+  @media(max-width:520px){.demo-stats{grid-template-columns:1fr}}
+  .table-wrap{overflow-x:auto}
+  table.tbl{width:100%;border-collapse:collapse;font-size:.92rem}
+  .tbl th,.tbl td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+  .tbl th{color:var(--muted);font-weight:600;font-size:.82rem}
+  .tbl td.r,.tbl th.r{text-align:right}
+
+  .pricing{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px;align-items:stretch}
+  .plan{display:flex;flex-direction:column;position:relative}
+  .plan.best{border:2px solid var(--green);box-shadow:0 10px 30px rgba(31,86,54,.12)}
+  .plan .ribbon{position:absolute;top:-13px;left:50%;transform:translateX(-50%);background:var(--green);color:#fff;font-size:.78rem;font-weight:700;padding:4px 12px;border-radius:999px;white-space:nowrap}
+  .plan h3{font-size:1.2rem}
+  .plan .who{color:var(--muted);font-size:.9rem;margin:2px 0 12px}
+  .plan .price{font-size:2rem;font-weight:800;color:var(--green-dark)}
+  .plan .price small{font-size:.9rem;font-weight:500;color:var(--muted)}
+  .plan ul{list-style:none;margin:16px 0 20px;flex:1}
+  .plan li{padding:6px 0 6px 28px;position:relative;font-size:.95rem}
+  .plan li::before{content:"✓";position:absolute;left:4px;color:var(--green);font-weight:800}
+  .plan .btn{text-align:center;width:100%}
+  .btn.ghost{background:#fff;color:var(--green-dark);border:2px solid var(--green)}
+  .btn.ghost:hover{background:var(--green-soft)}
+
+  .daftar{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:start}
+  @media(max-width:760px){.daftar{grid-template-columns:1fr}}
+  .daftar ul{list-style:none;margin-top:14px}
+  .daftar li{padding:6px 0 6px 28px;position:relative}
+  .daftar li::before{content:"✓";position:absolute;left:4px;color:var(--green);font-weight:800}
+  .btn.wa{background:#1f9e55;color:#fff}
+  .btn.wa:hover{background:#17803f}
+
+  .faq details{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px 18px;margin-bottom:10px}
+  .faq summary{cursor:pointer;font-weight:700}
+  .faq details p{color:var(--muted);margin-top:8px;font-size:.95rem}
+
+  .wa-float{position:fixed;right:18px;bottom:18px;background:#1f9e55;color:#fff;text-decoration:none;font-weight:700;padding:12px 18px;border-radius:999px;box-shadow:0 8px 20px rgba(0,0,0,.18);z-index:20;font-size:.95rem}
+  .wa-float:hover{background:#17803f}
+  footer a{color:#fff}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap">
+    <a href="#" class="logo">Pilah<span>Yuk</span></a>
+    <ul>
+      <li><a href="#cek">Cek Sampah</a></li>
+      <li><a href="#kalkulator">Bank Sampah</a></li>
+      <li><a href="#lapor">Lapor</a></li>
+      <li><a href="#tips">Tips</a></li>
+      <li><a href="#titik-setor">Titik Setor</a></li>
+      <li><a href="#harga">Harga</a></li>
+      <li><a href="#daftar" class="nav-cta">Daftar</a></li>
+    </ul>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="wrap">
+    <span class="badge">♻️ Gratis untuk warga · Praktis untuk pengelola</span>
+    <h1>Pilah sampah jadi mudah. Sampahmu bisa jadi uang.</h1>
+    <p>PilahYuk membantu warga memilah dan menjual sampah, serta membantu bank sampah dan RT mencatat setoran tanpa ribet.</p>
+    <a href="#cek" class="btn">Coba Gratis</a>
+    <a href="#pengelola" class="btn outline">Untuk Pengelola</a>
+    <div class="hero-points">
+      <span>✓ Tanpa install aplikasi</span>
+      <span>✓ Bahasa sederhana</span>
+      <span>✓ Bisa dibuka di HP</span>
+    </div>
+  </div>
+</header>
+
+<!-- CARA KERJA -->
+<section id="cara">
+  <div class="wrap center">
+    <span class="eyebrow">Cara Kerja</span>
+    <h2>Cuma 3 langkah</h2>
+    <p class="lead">Tidak perlu paham teknologi. Ikuti langkah ini saja.</p>
+    <div class="steps">
+      <div class="card step"><div class="num">1</div><h3>Pilah</h3><p>Cek sampahmu masuk jenis apa: organik, anorganik, atau berbahaya.</p></div>
+      <div class="card step"><div class="num">2</div><h3>Setor</h3><p>Bawa sampah yang sudah dipilah ke bank sampah terdekat.</p></div>
+      <div class="card step"><div class="num">3</div><h3>Dapat Uang</h3><p>Sampahmu ditimbang dan ditukar jadi rupiah. Lingkungan juga lebih bersih.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- CEK SAMPAH -->
+<section id="cek">
+  <div class="wrap">
+    <h2>Cek Sampah</h2>
+    <p class="lead">Bingung sampah ini masuk tempat sampah yang mana? Ketik nama sampahnya di bawah.</p>
+    <input id="q" class="search" type="text" placeholder="Contoh: botol plastik, kulit pisang, baterai...">
+    <div class="chips" id="chips"></div>
+    <div class="results" id="results"></div>
+
+    <div class="legend">
+      <div style="background:var(--organik)"><b>Organik</b>Mudah membusuk, bisa jadi kompos.</div>
+      <div style="background:var(--anorganik)"><b>Anorganik</b>Bisa didaur ulang atau dijual ke bank sampah.</div>
+      <div style="background:var(--b3)"><b>B3</b>Berbahaya dan beracun, butuh penanganan khusus.</div>
+      <div style="background:var(--residu)"><b>Residu</b>Sulit didaur ulang, buang ke tempat sampah umum.</div>
+    </div>
+  </div>
+</section>
+
+<!-- KALKULATOR -->
+<section id="kalkulator" style="background:#fff">
+  <div class="wrap">
+    <h2>Kalkulator Bank Sampah</h2>
+    <p class="lead">Sampah anorganik yang dipilah punya nilai jual. Masukkan beratnya untuk melihat estimasi pendapatanmu.</p>
+    <div class="calc">
+      <div class="card" id="calcInputs"></div>
+      <div class="card total">
+        <div>Estimasi pendapatan</div>
+        <div class="big" id="grand">Rp0</div>
+        <ul id="breakdown"></ul>
+        <p class="note">*Harga adalah estimasi dan dapat berbeda di setiap bank sampah. Tanyakan harga terbaru ke bank sampah terdekat.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- LAPOR -->
+<section id="lapor">
+  <div class="wrap">
+    <h2>Lapor Sampah Liar</h2>
+    <p class="lead">Menemukan tumpukan sampah di pinggir jalan, selokan, atau lahan kosong? Catat dan laporkan di sini.</p>
+    <div class="lapor">
+      <form class="card" id="form">
+        <label for="nama">Nama (opsional)</label>
+        <input type="text" id="nama" placeholder="Anonim">
+        <label for="lokasi">Lokasi *</label>
+        <input type="text" id="lokasi" placeholder="Contoh: Jl. Banjarsari, dekat gang kos" required>
+        <label for="level">Tingkat keparahan *</label>
+        <select id="level">
+          <option>Ringan</option><option selected>Sedang</option><option>Parah</option>
+        </select>
+        <label for="desk">Deskripsi *</label>
+        <textarea id="desk" placeholder="Jenis sampah, perkiraan jumlah, sudah berapa lama..." required></textarea>
+        <button class="btn primary" type="submit">Kirim Laporan</button>
+        <div class="msg" id="msg"></div>
+      </form>
+      <div>
+        <h3 style="margin-bottom:12px">Daftar Laporan (<span id="count">0</span>)</h3>
+        <div id="list"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TIPS -->
+<section id="tips" style="background:#fff">
+  <div class="wrap">
+    <h2>Tips Kurangi Sampah</h2>
+    <p class="lead">Mengurangi sampah dimulai dari kebiasaan kecil sehari-hari.</p>
+    <div class="tips">
+      <div class="card"><div class="ico">🥤</div><h3>Bawa tumbler</h3><p>Isi ulang air minum di kampus atau kos, kurangi botol plastik sekali pakai.</p></div>
+      <div class="card"><div class="ico">🛍️</div><h3>Siapkan tas belanja</h3><p>Simpan tas kain di motor atau tas kuliah supaya tidak perlu kantong plastik.</p></div>
+      <div class="card"><div class="ico">🍱</div><h3>Pesan secukupnya</h3><p>Ambil porsi yang sanggup dihabiskan untuk mengurangi sisa makanan.</p></div>
+      <div class="card"><div class="ico">🌱</div><h3>Kompos sisa dapur</h3><p>Kulit buah dan sayur bisa diolah jadi kompos untuk tanaman.</p></div>
+      <div class="card"><div class="ico">🔋</div><h3>Pisahkan sampah B3</h3><p>Kumpulkan baterai dan lampu bekas, serahkan ke dropbox e-waste.</p></div>
+      <div class="card"><div class="ico">♻️</div><h3>Setor ke bank sampah</h3><p>Kumpulkan plastik, kertas, dan kaleng yang bersih lalu tukar jadi rupiah.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- TITIK SETOR (dibuat dengan Hermes) -->
+<section id="titik-setor" aria-labelledby="py-setor-title">
+  <style>
+    #titik-setor {
+      --py-green: #176b45;
+      --py-green-dark: #105337;
+      --py-light: #eef7f0;
+      --py-border: #d6e6d8;
+      padding: 3rem 1rem;
+      background: var(--py-light);
+      color: #173b28;
+    }
+
+    #titik-setor *,
+    #titik-setor *::before,
+    #titik-setor *::after {
+      box-sizing: border-box;
+    }
+
+    #titik-setor .py-setor-wrap {
+      width: min(100%, 900px);
+      margin: 0 auto;
+    }
+
+    #titik-setor h2 {
+      margin: 0 0 .6rem;
+      color: var(--py-green-dark);
+      font-size: clamp(1.6rem, 4vw, 2.2rem);
+    }
+
+    #titik-setor .py-setor-lead {
+      margin: 0 0 1.5rem;
+      line-height: 1.65;
+      color: #456452;
+    }
+
+    #titik-setor .py-setor-card {
+      padding: clamp(1rem, 4vw, 1.5rem);
+      border: 1px solid var(--py-border);
+      border-radius: 16px;
+      background: #fff;
+      box-shadow: 0 8px 24px rgba(23, 70, 43, .07);
+    }
+
+    #titik-setor .py-setor-label {
+      display: block;
+      margin: 1rem 0 .5rem;
+      font-weight: 700;
+    }
+
+    #titik-setor .py-setor-options {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: .65rem;
+    }
+
+    #titik-setor .py-setor-option {
+      min-height: 48px;
+      padding: .75rem .9rem;
+      border: 1px solid var(--py-border);
+      border-radius: 10px;
+      background: #fff;
+      color: #244b34;
+      font: inherit;
+      text-align: left;
+      cursor: pointer;
+      transition: background .15s ease, border-color .15s ease, color .15s ease;
+    }
+
+    #titik-setor .py-setor-option:hover {
+      border-color: var(--py-green);
+    }
+
+    #titik-setor .py-setor-option[aria-pressed="true"] {
+      border-color: var(--py-green);
+      background: var(--py-green);
+      color: #fff;
+    }
+
+    #titik-setor .py-setor-location-row {
+      display: flex;
+      gap: .65rem;
+      align-items: stretch;
+    }
+
+    #titik-setor .py-setor-input {
+      width: 100%;
+      min-width: 0;
+      min-height: 46px;
+      padding: .7rem .8rem;
+      border: 1px solid #b9cfbe;
+      border-radius: 9px;
+      background: #fff;
+      color: #173b28;
+      font: inherit;
+    }
+
+    #titik-setor .py-setor-input:focus,
+    #titik-setor .py-setor-option:focus-visible,
+    #titik-setor .py-setor-button:focus-visible {
+      outline: 3px solid rgba(23, 107, 69, .25);
+      outline-offset: 2px;
+    }
+
+    #titik-setor .py-setor-button {
+      min-height: 46px;
+      padding: .7rem 1rem;
+      border: 0;
+      border-radius: 9px;
+      background: var(--py-green);
+      color: #fff;
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    #titik-setor .py-setor-button:hover {
+      background: var(--py-green-dark);
+    }
+
+    #titik-setor .py-setor-button-secondary {
+      flex: 0 0 auto;
+      border: 1px solid var(--py-green);
+      background: #fff;
+      color: var(--py-green-dark);
+    }
+
+    #titik-setor .py-setor-button-secondary:hover {
+      background: #f2faf4;
+    }
+
+    #titik-setor .py-setor-search {
+      width: 100%;
+      margin-top: 1rem;
+    }
+
+    #titik-setor .py-setor-status {
+      min-height: 1.5em;
+      margin: .6rem 0 0;
+      color: #456452;
+      font-size: .92rem;
+    }
+
+    #titik-setor .py-setor-note {
+      margin: 1rem 0 0;
+      color: #5a7061;
+      font-size: .88rem;
+      line-height: 1.55;
+    }
+
+    @media (max-width: 560px) {
+      #titik-setor .py-setor-location-row {
+        flex-direction: column;
+      }
+
+      #titik-setor .py-setor-button-secondary {
+        width: 100%;
+      }
+    }
+  </style>
+
+  <div class="py-setor-wrap">
+    <h2 id="py-setor-title">Cari Titik Setor Terdekat</h2>
+    <p class="py-setor-lead">
+      Temukan tempat untuk menyetorkan sampah terpilah di sekitar Tembalang.
+      Pilih jenis tempat dan gunakan lokasi perangkat atau masukkan lokasi sendiri.
+    </p>
+
+    <div class="py-setor-card">
+      <span class="py-setor-label" id="py-setor-category-label">
+        Tempat yang ingin dicari
+      </span>
+
+      <div class="py-setor-options" role="group"
+           aria-labelledby="py-setor-category-label">
+        <button class="py-setor-option" type="button"
+                data-query="bank sampah atau pengepul sampah"
+                aria-pressed="true">
+          ♻️ Bank sampah / pengepul
+        </button>
+        <button class="py-setor-option" type="button"
+                data-query="dropbox limbah elektronik baterai"
+                aria-pressed="false">
+          🔋 Limbah elektronik / baterai
+        </button>
+        <button class="py-setor-option" type="button"
+                data-query="tempat setor minyak jelantah"
+                aria-pressed="false">
+          🛢️ Minyak jelantah
+        </button>
+      </div>
+
+      <label class="py-setor-label" for="py-setor-location">
+        Lokasi pencarian
+      </label>
+
+      <div class="py-setor-location-row">
+        <input
+          class="py-setor-input"
+          id="py-setor-location"
+          type="text"
+          value="Tembalang, Semarang"
+          autocomplete="street-address"
+          placeholder="Contoh: Tembalang, Semarang"
+        >
+        <button class="py-setor-button py-setor-button-secondary"
+                id="py-setor-geolocate" type="button">
+          Gunakan lokasi saya
+        </button>
+      </div>
+
+      <p class="py-setor-status" id="py-setor-status" aria-live="polite">
+        Lokasi awal: Tembalang, Semarang.
+      </p>
+
+      <button class="py-setor-button py-setor-search" id="py-setor-search"
+              type="button">
+        Cari di Google Maps
+      </button>
+
+      <p class="py-setor-note">
+        Lokasi perangkat hanya diminta setelah tombol lokasi ditekan. Google Maps
+        dapat menampilkan hasil yang berbeda; pastikan kembali jenis layanan,
+        jam buka, dan penerimaan sampah sebelum berangkat.
+      </p>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const section = document.getElementById('titik-setor');
+      if (!section) return;
+
+      const options = [...section.querySelectorAll('.py-setor-option')];
+      const locationInput = section.querySelector('#py-setor-location');
+      const locateButton = section.querySelector('#py-setor-geolocate');
+      const searchButton = section.querySelector('#py-setor-search');
+      const status = section.querySelector('#py-setor-status');
+
+      let selectedQuery = 'bank sampah atau pengepul sampah';
+      let coordinates = null;
+
+      options.forEach((button) => {
+        button.addEventListener('click', () => {
+          options.forEach((item) => {
+            item.setAttribute('aria-pressed', String(item === button));
+          });
+          selectedQuery = button.dataset.query;
+        });
+      });
+
+      locationInput.addEventListener('input', () => {
+        // Jika pengguna mengubah lokasi, gunakan teks yang dimasukkan.
+        coordinates = null;
+        status.textContent = 'Pencarian akan memakai lokasi yang Anda masukkan.';
+      });
+
+      locateButton.addEventListener('click', () => {
+        if (!navigator.geolocation) {
+          status.textContent =
+            'Browser ini tidak mendukung lokasi perangkat. Masukkan lokasi secara manual.';
+          return;
+        }
+
+        status.textContent = 'Meminta izin lokasi perangkat…';
+
+        navigator.geolocation.getCurrentPosition(
+          (position) => {
+            coordinates = {
+              latitude: position.coords.latitude,
+              longitude: position.coords.longitude
+            };
+            status.textContent =
+              'Lokasi perangkat siap digunakan. Tekan “Cari di Google Maps” untuk melihat hasil.';
+          },
+          () => {
+            coordinates = null;
+            status.textContent =
+              'Lokasi tidak tersedia atau izin ditolak. Anda tetap bisa mencari dengan lokasi manual.';
+          },
+          { enableHighAccuracy: false, timeout: 10000, maximumAge: 300000 }
+        );
+      });
+
+      searchButton.addEventListener('click', () => {
+        const manualLocation = locationInput.value.trim();
+
+        if (!coordinates && !manualLocation) {
+          status.textContent = 'Masukkan lokasi pencarian terlebih dahulu.';
+          locationInput.focus();
+          return;
+        }
+
+        const place = coordinates
+          ? `${coordinates.latitude},${coordinates.longitude}`
+          : manualLocation;
+
+        const query = `${selectedQuery} dekat ${place}`;
+        const url =
+          'https://www.google.com/maps/search/?api=1&query=' +
+          encodeURIComponent(query);
+
+        window.open(url, '_blank', 'noopener,noreferrer');
+      });
+    })();
+  </script>
+</section>
+
+<!-- UNTUK PENGELOLA -->
+<section id="pengelola">
+  <div class="wrap center">
+    <span class="eyebrow">Untuk Bank Sampah &amp; RT</span>
+    <h2>Catat setoran warga tanpa buku tulis</h2>
+    <p class="lead">Paket Pro Mini dan Pro membantu pengelola bank sampah, RT, dan kos mengurus setoran sampah dengan cepat dan rapi.</p>
+    <div class="benefits" style="text-align:left">
+      <div class="card"><div class="ico">📝</div><h3>Catat setoran dalam hitungan detik</h3><p>Pilih nama warga, jenis sampah, dan beratnya. Selesai.</p></div>
+      <div class="card"><div class="ico">💰</div><h3>Saldo warga dihitung otomatis</h3><p>Tidak ada lagi salah hitung. Warga bisa tahu saldo tabungan sampahnya.</p></div>
+      <div class="card"><div class="ico">📊</div><h3>Laporan bulanan siap kirim</h3><p>Lihat total sampah terkumpul dan uang yang beredar setiap bulan.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- DEMO DASHBOARD -->
+<section id="demo" style="background:#fff">
+  <div class="wrap">
+    <span class="eyebrow">Coba Langsung</span>
+    <h2>Demo dashboard pengelola</h2>
+    <p class="lead">Ini contoh cara kerja paket Pro Mini dan Pro. Silakan coba isi, datanya hanya contoh.</p>
+    <div class="demo">
+      <form class="card" id="demoForm">
+        <label for="dNama">Nama warga</label>
+        <select id="dNama">
+          <option>Bu Sri</option><option>Pak Budi</option><option>Mbak Rina</option><option>Mas Andi</option>
+        </select>
+        <label for="dJenis">Jenis sampah</label>
+        <select id="dJenis"></select>
+        <label for="dBerat">Berat (kg)</label>
+        <input type="number" id="dBerat" min="0.1" step="0.1" value="1" required>
+        <button class="btn primary" type="submit">+ Catat Setoran</button>
+      </form>
+      <div class="card">
+        <div class="demo-stats">
+          <div><small>Total sampah</small><b id="dKg">0 kg</b></div>
+          <div><small>Total uang warga</small><b id="dRp">Rp0</b></div>
+          <div><small>Jumlah setoran</small><b id="dN">0</b></div>
+        </div>
+        <div class="table-wrap">
+          <table class="tbl">
+            <thead><tr><th>Warga</th><th>Jenis</th><th class="r">Berat</th><th class="r">Nilai</th></tr></thead>
+            <tbody id="dRows"></tbody>
+          </table>
+        </div>
+        <p class="note">*Harga mengikuti estimasi di Kalkulator Bank Sampah.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- HARGA -->
+<section id="harga">
+  <div class="wrap center">
+    <span class="eyebrow">Harga</span>
+    <h2>Pilih paket yang cocok</h2>
+    <p class="lead">Warga selalu gratis. Pengelola bisa mulai dengan biaya terjangkau.</p>
+    <div class="pricing" style="text-align:left">
+      <div class="card plan">
+        <h3>Warga</h3>
+        <p class="who">Untuk semua orang</p>
+        <div class="price">Gratis</div>
+        <ul>
+          <li>Cek jenis sampah</li>
+          <li>Kalkulator bank sampah</li>
+          <li>Lapor sampah liar</li>
+          <li>Cari titik setor terdekat</li>
+        </ul>
+        <a href="#cek" class="btn ghost">Mulai Sekarang</a>
+      </div>
+      <div class="card plan best">
+        <span class="ribbon">Paling Cocok untuk RT</span>
+        <h3>Pro Mini</h3>
+        <p class="who">Untuk bank sampah RT, sampai 50 nasabah</p>
+        <div class="price">Rp19.000 <small>/ bulan</small></div>
+        <ul>
+          <li>Catat setoran sampai 50 nasabah</li>
+          <li>Saldo warga otomatis</li>
+          <li>Laporan bulanan</li>
+          <li>Bantuan lewat WhatsApp</li>
+          <li>Gratis 14 hari pertama</li>
+        </ul>
+        <a href="#daftar" class="btn primary" data-paket="Pro Mini">Coba Gratis 14 Hari</a>
+      </div>
+      <div class="card plan">
+        <h3>Pro</h3>
+        <p class="who">Untuk bank sampah besar, kelurahan, dan kos</p>
+        <div class="price">Rp49.000 <small>/ bulan</small></div>
+        <ul>
+          <li>Nasabah tanpa batas</li>
+          <li>Saldo warga otomatis</li>
+          <li>Laporan bulanan</li>
+          <li>Bantuan lewat WhatsApp</li>
+          <li>Gratis 14 hari pertama</li>
+        </ul>
+        <a href="#daftar" class="btn ghost" data-paket="Pro">Coba Gratis 14 Hari</a>
+      </div>
+      <div class="card plan">
+        <h3>Mitra</h3>
+        <p class="who">Untuk perusahaan dan pengepul</p>
+        <div class="price">Hubungi Kami</div>
+        <ul>
+          <li>Pasang logo sebagai sponsor lingkungan (CSR)</li>
+          <li>Terhubung dengan bank sampah mitra</li>
+          <li>Laporan dampak lingkungan</li>
+        </ul>
+        <a href="#daftar" class="btn ghost" data-paket="Mitra">Jadi Mitra</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- DAFTAR -->
+<section id="daftar" style="background:#fff">
+  <div class="wrap">
+    <div class="daftar">
+      <div>
+        <span class="eyebrow">Daftar</span>
+        <h2>Tertarik? Hubungi kami lewat WhatsApp</h2>
+        <p class="lead">Isi formulir singkat ini. WhatsApp akan terbuka dengan pesan yang sudah terisi, tinggal tekan kirim.</p>
+        <ul>
+          <li>Gratis 14 hari untuk paket Pro Mini dan Pro</li>
+          <li>Dibantu sampai bisa memakai</li>
+          <li>Bisa berhenti kapan saja</li>
+        </ul>
+      </div>
+      <form class="card" id="waForm">
+        <label for="wNama">Nama kamu *</label>
+        <input type="text" id="wNama" placeholder="Contoh: Siti" required>
+        <label for="wOrg">Nama bank sampah / RT / usaha *</label>
+        <input type="text" id="wOrg" placeholder="Contoh: Bank Sampah RT 05 Tembalang" required>
+        <label for="wPaket">Paket yang diminati *</label>
+        <select id="wPaket">
+          <option>Pro Mini</option><option>Pro</option><option>Mitra</option><option>Masih tanya-tanya dulu</option>
+        </select>
+        <label for="wPesan">Pesan (boleh kosong)</label>
+        <textarea id="wPesan" placeholder="Contoh: Kami punya sekitar 50 nasabah"></textarea>
+        <button class="btn wa" type="submit">Kirim lewat WhatsApp</button>
+      </form>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section id="faq">
+  <div class="wrap faq" style="max-width:760px">
+    <div class="center"><span class="eyebrow">Pertanyaan</span><h2>Yang sering ditanyakan</h2><p class="lead">Jawaban singkat untuk pertanyaan yang paling sering muncul.</p></div>
+    <details><summary>Apakah PilahYuk gratis?</summary><p>Ya, semua fitur untuk warga gratis. Yang berbayar hanya paket untuk pengelola: Pro Mini Rp19.000/bulan untuk bank sampah RT, dan Pro Rp49.000/bulan untuk bank sampah besar atau kos.</p></details>
+    <details><summary>Apakah harus install aplikasi?</summary><p>Tidak perlu. Cukup buka website ini lewat HP atau laptop.</p></details>
+    <details><summary>Saya tidak paham teknologi, bisa pakai?</summary><p>Bisa. Tampilannya dibuat sederhana, dan kami bantu lewat WhatsApp kalau ada kesulitan.</p></details>
+    <details><summary>Bagaimana cara membayar paket berbayar?</summary><p>Hubungi kami lewat WhatsApp. Pembayaran bisa lewat transfer bank atau dompet digital setelah masa coba gratis selesai.</p></details>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    PilahYuk © 2026 · Dibuat oleh Tesya Putri Amalia (12010224140054) · Tugas Mata Kuliah Artificial Intelligence · Bisnis Digital, Universitas Diponegoro<br>
+    Hubungi kami: <a href="https://wa.me/6285877255830" target="_blank" rel="noopener">WhatsApp 0858-7725-5830</a>
+  </div>
+</footer>
+
+<a class="wa-float" href="https://wa.me/6285877255830?text=Halo%20PilahYuk%2C%20saya%20mau%20tanya" target="_blank" rel="noopener">💬 Tanya via WhatsApp</a>
+
+<script>
+const KAT = {
+  Organik:{c:'var(--organik)'}, Anorganik:{c:'var(--anorganik)'},
+  B3:{c:'var(--b3)'}, Residu:{c:'var(--residu)'}
+};
+const DATA = [
+  ['Kulit pisang','Organik','Masukkan ke tempat sampah organik atau jadikan kompos.'],
+  ['Sisa nasi / makanan','Organik','Tiriskan kuahnya, buang ke sampah organik atau kompos.'],
+  ['Daun kering','Organik','Kumpulkan untuk kompos, jangan dibakar.'],
+  ['Ampas kopi / teh','Organik','Bisa langsung jadi pupuk tanaman.'],
+  ['Kulit telur','Organik','Hancurkan lalu campur ke kompos.'],
+  ['Sayur busuk','Organik','Buang ke sampah organik atau kompos.'],
+  ['Tulang ayam / ikan','Organik','Buang ke sampah organik, bungkus agar tidak mengundang hewan.'],
+  ['Botol plastik','Anorganik','Bilas, lepas tutup dan label, gepengkan, setor ke bank sampah.'],
+  ['Gelas plastik minuman','Anorganik','Bilas sisa minuman, kumpulkan untuk didaur ulang.'],
+  ['Kardus','Anorganik','Lipat rapi dan jaga tetap kering, setor ke bank sampah.'],
+  ['Kertas HVS bekas','Anorganik','Gunakan dua sisi dulu, lalu setor ke bank sampah.'],
+  ['Koran / majalah','Anorganik','Ikat dan setor ke bank sampah.'],
+  ['Kaleng minuman','Anorganik','Bilas dan gepengkan, nilai jualnya cukup tinggi.'],
+  ['Botol kaca','Anorganik','Jangan dipecah, setor ke bank sampah atau pakai ulang.'],
+  ['Kantong plastik','Anorganik','Pakai ulang, atau kumpulkan bersih untuk didaur ulang.'],
+  ['Galon / ember plastik rusak','Anorganik','Termasuk plastik keras, bisa dijual ke pengepul.'],
+  ['Minyak jelantah','Anorganik','Saring dan simpan di botol, jangan dibuang ke saluran air.'],
+  ['Baterai','B3','Jangan dibuang ke tempat sampah biasa, serahkan ke dropbox e-waste.'],
+  ['Lampu bekas','B3','Bungkus agar tidak pecah, serahkan ke pengelola limbah B3.'],
+  ['HP / charger rusak','B3','Serahkan ke dropbox e-waste atau layanan daur ulang elektronik.'],
+  ['Obat kedaluwarsa','B3','Keluarkan dari kemasan, serahkan ke apotek atau fasilitas kesehatan.'],
+  ['Kaleng obat nyamuk semprot','B3','Pastikan kosong, pisahkan sebagai limbah B3.'],
+  ['Masker bekas','Residu','Gunting talinya, bungkus, buang ke tempat sampah residu.'],
+  ['Popok sekali pakai','Residu','Buang kotorannya ke toilet, bungkus rapat, buang ke residu.'],
+  ['Puntung rokok','Residu','Matikan, buang ke tempat sampah residu, jangan ke selokan.'],
+  ['Bungkus snack (metalized)','Residu','Sulit didaur ulang, buang ke residu atau ecobrick.'],
+  ['Styrofoam','Residu','Hindari penggunaannya, buang ke residu.'],
+  ['Tisu bekas','Residu','Buang ke tempat sampah residu.'],
+  ['Sedotan plastik','Residu','Terlalu kecil untuk didaur ulang, lebih baik tidak dipakai.']
+];
+
+const q = document.getElementById('q'), results = document.getElementById('results');
+function render(term){
+  const t = term.trim().toLowerCase();
+  const list = t ? DATA.filter(d => d[0].toLowerCase().includes(t)) : DATA.slice(0,8);
+  if(!list.length){results.innerHTML='<p class="empty" style="grid-column:1/-1">Belum ada di daftar. Coba kata lain, misal "plastik" atau "kertas".</p>';return;}
+  results.innerHTML = list.map(([n,k,cara]) =>
+    `<div class="item" style="border-left-color:${KAT[k].c}"><h4>${n}</h4><span class="tag" style="background:${KAT[k].c}">${k}</span><p>${cara}</p></div>`).join('');
+}
+q.addEventListener('input', e => render(e.target.value));
+document.getElementById('chips').innerHTML = ['plastik','kertas','baterai','makanan','kaleng','masker']
+  .map(c => `<button class="chip" data-c="${c}">${c}</button>`).join('');
+document.getElementById('chips').addEventListener('click', e => {
+  if(e.target.dataset.c){q.value=e.target.dataset.c;render(q.value);}
+});
+render('');
+
+/* Kalkulator */
+const HARGA = [
+  ['plastik','Plastik (botol, gelas)',3000],
+  ['kertas','Kertas & kardus',1500],
+  ['logam','Logam & kaleng',8000],
+  ['kaca','Botol kaca',500],
+  ['jelantah','Minyak jelantah (per liter)',4000]
+];
+const rp = n => 'Rp' + Math.round(n).toLocaleString('id-ID');
+document.getElementById('calcInputs').innerHTML = HARGA.map(([id,n,h]) =>
+  `<div class="row"><div>${n}<small>± ${rp(h)} / ${id==='jelantah'?'liter':'kg'}</small></div><input type="number" min="0" step="0.1" id="c_${id}" placeholder="0"></div>`).join('');
+function hitung(){
+  let total = 0, rows = '';
+  HARGA.forEach(([id,n,h]) => {
+    const v = parseFloat(document.getElementById('c_'+id).value) || 0;
+    if(v>0){ total += v*h; rows += `<li><span>${n}</span><span>${rp(v*h)}</span></li>`; }
+  });
+  document.getElementById('grand').textContent = rp(total);
+  document.getElementById('breakdown').innerHTML = rows || '<li><span>Belum ada input</span></li>';
+}
+document.getElementById('calcInputs').addEventListener('input', hitung);
+hitung();
+
+/* Lapor */
+const KEY = 'pilahyuk_laporan';
+let reports = [];
+try { reports = JSON.parse(localStorage.getItem(KEY)) || []; } catch(e) { reports = []; }
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(reports)); } catch(e) {} };
+const esc = s => s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function renderList(){
+  document.getElementById('count').textContent = reports.length;
+  document.getElementById('list').innerHTML = reports.length ? reports.map((r,i) =>
+    `<div class="report"><div class="top"><b>${esc(r.lokasi)}</b><span class="lvl ${r.level}">${r.level}</span></div>
+     <p>${esc(r.desk)}</p><p style="font-size:.78rem">Oleh ${esc(r.nama)} · ${r.tgl} <button class="del" data-i="${i}">Hapus</button></p></div>`).join('')
+    : '<div class="card empty">Belum ada laporan. Jadilah yang pertama melapor!</div>';
+}
+document.getElementById('form').addEventListener('submit', e => {
+  e.preventDefault();
+  reports.unshift({
+    nama: document.getElementById('nama').value.trim() || 'Anonim',
+    lokasi: document.getElementById('lokasi').value.trim(),
+    level: document.getElementById('level').value,
+    desk: document.getElementById('desk').value.trim(),
+    tgl: new Date().toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'})
+  });
+  save(); renderList(); e.target.reset();
+  document.getElementById('msg').textContent = 'Terima kasih! Laporanmu sudah tercatat.';
+  setTimeout(() => document.getElementById('msg').textContent = '', 3000);
+});
+document.getElementById('list').addEventListener('click', e => {
+  if(e.target.dataset.i !== undefined){ reports.splice(+e.target.dataset.i,1); save(); renderList(); }
+});
+renderList();
+
+/* Demo dashboard */
+(function(){
+  const jenis = document.getElementById('dJenis');
+  jenis.innerHTML = HARGA.map(([id,n]) => `<option value="${id}">${n}</option>`).join('');
+  let rows = [
+    {w:'Bu Sri', id:'plastik', kg:2.5},
+    {w:'Pak Budi', id:'kertas', kg:4},
+    {w:'Mbak Rina', id:'logam', kg:1.2}
+  ];
+  function draw(){
+    let kg=0, total=0;
+    document.getElementById('dRows').innerHTML = rows.map(r => {
+      const h = HARGA.find(x => x[0]===r.id); const v = r.kg*h[2];
+      kg += r.kg; total += v;
+      return `<tr><td>${r.w}</td><td>${h[1]}</td><td class="r">${r.kg.toLocaleString('id-ID')} ${r.id==='jelantah'?'L':'kg'}</td><td class="r">${rp(v)}</td></tr>`;
+    }).join('');
+    document.getElementById('dKg').textContent = kg.toLocaleString('id-ID',{maximumFractionDigits:1}) + ' kg';
+    document.getElementById('dRp').textContent = rp(total);
+    document.getElementById('dN').textContent = rows.length;
+  }
+  document.getElementById('demoForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const kg = parseFloat(document.getElementById('dBerat').value);
+    if(!(kg>0)) return;
+    rows.unshift({w:document.getElementById('dNama').value, id:jenis.value, kg});
+    draw();
+  });
+  draw();
+})();
+
+/* Form daftar -> WhatsApp */
+(function(){
+  const WA = '6285877255830';
+  document.querySelectorAll('[data-paket]').forEach(a => a.addEventListener('click', () => {
+    document.getElementById('wPaket').value = a.dataset.paket;
+  }));
+  document.getElementById('waForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const nama = document.getElementById('wNama').value.trim();
+    const org = document.getElementById('wOrg').value.trim();
+    const paket = document.getElementById('wPaket').value;
+    const pesan = document.getElementById('wPesan').value.trim();
+    let text = `Halo PilahYuk, saya ${nama} dari ${org}. Saya tertarik dengan paket ${paket}.`;
+    if(pesan) text += `\n\n${pesan}`;
+    window.open('https://wa.me/' + WA + '?text=' + encodeURIComponent(text), '_blank', 'noopener');
+  });
+})();
+</script>
+</body>
+</html>
