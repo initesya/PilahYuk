@@ -69,15 +69,34 @@ Akar masalahnya:
 
 ### Solusi: Website **PilahYuk**
 
-PilahYuk adalah website edukasi dan aksi pengelolaan sampah dengan lima fitur utama:
+PilahYuk adalah website edukasi dan aksi pengelolaan sampah dengan tujuh fitur utama:
 
 | Fitur | Fungsi | Masalah yang Diatasi |
 |-------|--------|----------------------|
+| **Foto Sampah (AI)** | Mengenali jenis sampah dari foto menggunakan Computer Vision | Kurangnya pengetahuan memilah sampah |
+| **Tanya AI** | Menebak kategori sampah dari teks bebas menggunakan Naive Bayes | Kurangnya pengetahuan memilah sampah |
 | **Cek Sampah** | Mencari jenis sampah dan menampilkan kategorinya (organik, anorganik, B3, residu) beserta cara membuangnya | Kurangnya pengetahuan memilah sampah |
 | **Kalkulator Bank Sampah** | Menghitung estimasi nilai rupiah dari sampah yang disetor | Sampah dianggap tidak bernilai |
 | **Lapor Sampah Liar** | Formulir laporan titik sampah liar beserta daftar laporan | Tidak ada saluran pelaporan |
 | **Tips Kurangi Sampah** | Kebiasaan sederhana untuk mengurangi plastik dan food waste | Sampah plastik dan sisa makanan |
 | **Cari Titik Setor Terdekat** | Mencari bank sampah, dropbox e-waste, dan tempat setor minyak jelantah terdekat lewat Google Maps (fitur tambahan dari Hermes) | Warga tidak tahu harus menyetor sampah terpilah ke mana |
+
+### Penerapan Artificial Intelligence
+
+PilahYuk menerapkan dua cabang AI yang berjalan langsung di browser (*on-device AI*), sehingga tidak membutuhkan server dan data pengguna tidak dikirim ke mana pun.
+
+| Fitur | Cabang AI | Model / Algoritma | Cara Kerja |
+|-------|-----------|-------------------|------------|
+| **Foto Sampah** | Computer Vision | MobileNet v2 (CNN, TensorFlow.js) | Model yang sudah dilatih dengan dataset ImageNet (1.000 kelas benda) mengenali benda di foto. Hasil 5 prediksi teratas dipetakan ke kategori sampah (organik, anorganik, B3, residu), lalu probabilitasnya dijumlahkan per kategori. |
+| **Tanya AI** | Natural Language Processing | Multinomial Naive Bayes | Model *supervised learning* dilatih dari 119 contoh nama sampah berlabel. Teks pengguna dipecah menjadi kata (*tokenisasi*), lalu peluang tiap kategori dihitung dengan Teorema Bayes dan *Laplace smoothing*. |
+
+Konsep mata kuliah AI yang diterapkan:
+- **Computer Vision & CNN**: pengenalan objek dari gambar
+- **Transfer Learning**: memakai model *pre-trained* untuk tugas baru (klasifikasi sampah)
+- **Supervised Learning & Naive Bayes**: klasifikasi teks dari data berlabel
+- **Probabilitas & skor keyakinan**: AI menampilkan persentase keyakinan, dan memberi peringatan jika keyakinannya rendah
+- **Explainable AI**: pengguna bisa melihat 5 benda yang dikenali model dan kata-kata yang dipakai untuk menebak
+- **Etika AI**: privasi terjaga (diproses di perangkat), serta penjelasan keterbatasan bahwa hasil AI adalah bantuan, bukan keputusan akhir
 
 ### Model Bisnis (SaaS)
 
@@ -117,4 +136,4 @@ Atau aktifkan **GitHub Pages** (Settings → Pages → Branch: `main`) agar webs
 
 - Menambah peta interaktif lokasi titik sampah liar
 - Menyimpan laporan ke database agar dapat dilihat bersama
-- Menambah fitur AI pengenal jenis sampah dari foto (klasifikasi gambar)
+- Melatih model Computer Vision khusus sampah dengan dataset foto sampah lokal agar akurasi lebih tinggi
